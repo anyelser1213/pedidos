@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Sin permiso{% endblock %}
+{% block contenido %}
+  <div class="tarjeta">
+    <h1>Sin permiso</h1>
+    <p>Tu usuario no tiene un comercio asociado o no puedes acceder a este recurso.</p>
+    <p><a class="btn" href="{% url 'ordenes:logout' %}">Salir</a></p>
+  </div>
+{% endblock %}

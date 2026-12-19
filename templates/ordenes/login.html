@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Ingreso al panel{% endblock %}
+{% block contenido %}
+  <div class="tarjeta" style="max-width:420px; margin: 30px auto;">
+    <h1>Panel del comercio</h1>
+    <p class="muted">Ingresa con tu usuario y clave.</p>
+
+    {% if error %}
+      <div class="msg msg-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="campo">
+        <label for="username">Usuario</label>
+        <input type="text" id="username" name="username" required>
+      </div>
+      <div class="campo">
+        <label for="password">Clave</label>
+        <input type="password" id="password" name="password" required>
+      </div>
+      <button type="submit" class="btn btn-block">Entrar</button>
+    </form>
+    <p class="muted" style="margin-top:12px;"><a href="{% url 'comercios:inicio' %}">Volver al inicio</a></p>
+  </div>
+{% endblock %}

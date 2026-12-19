@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Pedidos{% endblock %}</title>
+  <style>
+    :root { --primario:#1f7a4a; --fondo:#f6f7f9; --texto:#222; --borde:#dde2e6; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--fondo); color:var(--texto); }
+    .contenedor { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .tarjeta { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:16px; margin-bottom:12px; }
+    h1,h2,h3 { margin: 0 0 10px 0; }
+    a { color: var(--primario); }
+    .btn { display:inline-block; background:var(--primario); color:#fff; border:none; padding:10px 14px; border-radius:8px; text-decoration:none; cursor:pointer; font-size:15px; }
+    .btn-sec { background:#555; }
+    .btn-block { width:100%; text-align:center; }
+    input[type="text"], input[type="password"], input[type="tel"], select {
+      width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; font-size:16px;
+    }
+    label { display:block; margin-bottom:6px; font-weight:600; }
+    .campo { margin-bottom:12px; }
+    .fila { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .muted { color:#666; font-size:14px; }
+    .precio { font-weight:700; color:#1a1a1a; }
+    .msg { padding:10px 12px; border-radius:8px; margin-bottom:10px; }
+    .msg-error { background:#fde8e8; color:#9b1c1c; border:1px solid #f8b4b4; }
+    .msg-success { background:#e7f6ec; color:#1f7a4a; border:1px solid #b7dfc8; }
+    .lista { list-style:none; padding:0; margin:0; }
+    .lista li { padding:10px 0; border-bottom:1px solid #eee; }
+    .lista li:last-child { border-bottom:none; }
+    .badge { display:inline-block; padding:4px 10px; border-radius:20px; font-size:13px; background:#eee; }
+    .badge-pagado { background:#d9f2e3; color:#1f7a4a; }
+    .badge-pendiente { background:#fff3cd; color:#8a6d00; }
+    .topbar { background:#fff; border-bottom:1px solid var(--borde); padding:12px 16px; margin-bottom:8px; }
+    .topbar .contenedor { display:flex; justify-content:space-between; align-items:center; padding:0; }
+    table { width:100%; border-collapse: collapse; }
+    th, td { padding:10px 8px; border-bottom:1px solid #eee; text-align:left; vertical-align:top; }
+    th { font-size:13px; color:#555; }
+    .acciones form { display:inline; }
+    @media (max-width: 600px) {
+      .fila { flex-direction:column; align-items:flex-start; }
+      table, thead, tbody, th, td, tr { display:block; }
+      thead { display:none; }
+      tr { border:1px solid #eee; border-radius:8px; padding:8px; margin-bottom:8px; }
+      td { border:none; padding:4px 0; }
+    }
+  </style>
+</head>
+<body>
+  {% block barra %}{% endblock %}
+  <div class="contenedor">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="msg {% if message.tags == 'error' %}msg-error{% else %}msg-success{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block contenido %}{% endblock %}
+  </div>
+</body>
+</html>

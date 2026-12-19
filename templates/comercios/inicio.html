@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Comercios{% endblock %}
+{% block contenido %}
+  <div class="tarjeta">
+    <h1>Pedidos en linea</h1>
+    <p class="muted">Selecciona un comercio para ver su menu y hacer tu pedido.</p>
+  </div>
+
+  {% for comercio in comercios %}
+    <div class="tarjeta fila">
+      <div>
+        <h2>{{ comercio.nombre }}</h2>
+        <p class="muted">Menu disponible para pedidos</p>
+      </div>
+      <div>
+        <a class="btn" href="{% url 'comercios:menu' comercio.slug %}">Ver menu</a>
+      </div>
+    </div>
+  {% empty %}
+    <div class="tarjeta">
+      <p>No hay comercios disponibles por ahora.</p>
+    </div>
+  {% endfor %}
+
+  <div class="tarjeta">
+    <p class="muted">Eres dueno de un comercio? <a href="{% url 'ordenes:login' %}">Ingresa al panel</a></p>
+  </div>
+{% endblock %}

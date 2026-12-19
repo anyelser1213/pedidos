@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido #{{ pedido.numero }} - {{ comercio.nombre }}{% endblock %}
+{% block contenido %}
+  <div class="tarjeta">
+    <p class="muted"><a href="{% url 'comercios:menu' comercio.slug %}">Volver al menu</a></p>
+    <h1>Recibo de pedido</h1>
+    <p><strong>Comercio:</strong> {{ comercio.nombre }}</p>
+    <p><strong>Numero de pedido:</strong> #{{ pedido.numero }}</p>
+    <p><strong>Cliente:</strong> {{ pedido.nombre_cliente }}</p>
+    <p><strong>Telefono:</strong> {{ pedido.telefono_cliente }}</p>
+    <p><strong>Estado:</strong> <span class="badge">{{ pedido.get_estado_display }}</span></p>
+    <p>
+      <strong>Pago:</strong>
+      {% if pedido.pagado %}
+        <span class="badge badge-pagado">Pagado</span>
+      {% else %}
+        <span class="badge badge-pendiente">Pendiente</span>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Detalle</h2>
+    <ul class="lista">
+      {% for item in items %}
+        <li class="fila">
+          <span>{{ item.cantidad }} x {{ item.nombre_producto }}</span>
+          <span class="precio">${{ item.subtotal }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+    <hr style="border:none;border-top:1px solid #eee;margin:12px 0;">
+    <div class="fila">
+      <strong>Total</strong>
+      <strong class="precio">${{ pedido.total }}</strong>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <p class="muted">Guarda este enlace para consultar el estado de tu pedido.</p>
+  </div>
+{% endblock %}

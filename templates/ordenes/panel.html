@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block titulo %}Panel - {{ comercio.nombre }}{% endblock %}
+{% block barra %}
+  <div class="topbar">
+    <div class="contenedor">
+      <strong>{{ comercio.nombre }}</strong>
+      <div>
+        <span class="muted">{{ request.user.username }}</span>
+        &nbsp;|&nbsp;
+        <a href="{% url 'ordenes:logout' %}">Salir</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block contenido %}
+  <div class="tarjeta">
+    <h1>Pedidos</h1>
+    <p class="muted">Solo ves los pedidos de tu comercio.</p>
+  </div>
+
+  <div class="tarjeta">
+    {% if pedidos %}
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Cliente</th>
+            <th>Total</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Cambiar estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for pedido in pedidos %}
+            <tr>
+              <td><strong>#{{ pedido.numero }}</strong><br><span class="muted">{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</span></td>
+              <td>{{ pedido.nombre_cliente }}<br><span class="muted">{{ pedido.telefono_cliente }}</span></td>
+              <td>${{ pedido.total }}</td>
+              <td>
+                {% if pedido.pagado %}
+                  <span class="badge badge-pagado">Pagado</span>
+                {% else %}
+                  <span class="badge badge-pendiente">Pendiente</span>
+                {% endif %}
+              </td>
+              <td>{{ pedido.get_estado_display }}</td>
+              <td class="acciones">
+                <form method="post" action="{% url 'ordenes:cambiar_estado' pedido.id %}">
+                  {% csrf_token %}
+                  <select name="estado">
+                    {% for valor, nombre in estados %}
+                      <option value="{{ valor }}" {% if pedido.estado == valor %}selected{% endif %}>{{ nombre }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn" style="margin-top:6px;">Guardar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>No hay pedidos todavia.</p>
+    {% endif %}
+  </div>
+{% endblock %}
