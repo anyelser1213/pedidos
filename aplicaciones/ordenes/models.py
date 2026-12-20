@@ -1,3 +1,4 @@
+import uuid
 from decimal import Decimal
 
 from django.db import models
@@ -18,6 +19,7 @@ class Pedido(models.Model):
         (ESTADO_ENTREGADO, 'Entregado'),
     ]
 
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     comercio = models.ForeignKey(
         Comercio,
         on_delete=models.CASCADE,
@@ -30,6 +32,7 @@ class Pedido(models.Model):
     estado = models.CharField("Estado", max_length=20, choices=ESTADOS, default=ESTADO_RECIBIDO)
     total = models.DecimalField("Total (USD)", max_digits=10, decimal_places=2, default=Decimal('0.00'))
     pagado = models.BooleanField("Pagado", default=False)
+    referencia_reportada = models.CharField("Referencia reportada", max_length=100, blank=True, default='')
     fecha_creacion = models.DateTimeField("Fecha de creación", auto_now_add=True)
 
     class Meta:

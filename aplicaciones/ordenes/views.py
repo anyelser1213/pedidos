@@ -7,6 +7,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.http import JsonResponse
@@ -101,19 +102,40 @@ def crear_pedido(request, slug):
             ))
         ItemPedido.objects.bulk_create(objetos_items)
 
-    return redirect('ordenes:estado_pedido', slug=slug, numero=pedido.numero)
+    return redirect('ordenes:estado_pedido', slug=slug, pedido_id=pedido.id)
 
 
-def estado_pedido(request, slug, numero):
+def estado_pedido(request, slug, pedido_id):
     """Pantalla de recibo/consulta de estado de un pedido."""
     comercio = get_object_or_404(Comercio, slug=slug, activo=True)
-    pedido = get_object_or_404(Pedido, comercio=comercio, numero=numero)
+    pedido = get_object_or_404(Pedido, id=pedido_id, comercio=comercio)
     items = pedido.items.all()
     return render(request, 'ordenes/estado.html', {
         'comercio': comercio,
         'pedido': pedido,
         'items': items,
     })
+
+
+@require_POST
+def reportar_pago(request, slug, pedido_id):
+    """Permite al cliente reportar la referencia de su pago."""
+    comercio = get_object_or_404(Comercio, slug=slug, activo=True)
+    pedido = get_object_or_404(Pedido, id=pedido_id, comercio=comercio)
+
+    if pedido.pagado:
+        messages.success(request, 'Este pedido ya esta marcado como pagado.')
+        return redirect('ordenes:estado_pedido', slug=slug, pedido_id=pedido.id)
+
+    referencia = (request.POST.get('referencia') or '').strip()
+    if not referencia:
+        messages.error(request, 'Debes indicar la referencia del pago.')
+        return redirect('ordenes:estado_pedido', slug=slug, pedido_id=pedido.id)
+
+    pedido.referencia_reportada = referencia[:100]
+    pedido.save(update_fields=['referencia_reportada'])
+    messages.success(request, 'Referencia enviada. El comercio verificara tu pago.')
+    return redirect('ordenes:estado_pedido', slug=slug, pedido_id=pedido.id)
 
 
 @require_http_methods(["GET", "POST"])
@@ -182,6 +204,59 @@ def cambiar_estado(request, pedido_id):
     return redirect('ordenes:panel')
 
 
+@login_required
+def detalle_pedido_panel(request, pedido_id):
+    """Muestra el detalle de un pedido del comercio autenticado."""
+    perfil = _obtener_perfil(request)
+    if not perfil:
+        return render(request, 'ordenes/sin_permiso.html', status=403)
+
+    # Aislamiento: solo se puede ver pedidos del propio comercio.
+    pedido = get_object_or_404(Pedido, id=pedido_id, comercio=perfil.comercio)
+    items = pedido.items.all()
+    return render(request, 'ordenes/detalle_panel.html', {
+        'comercio': perfil.comercio,
+        'pedido': pedido,
+        'items': items,
+    })
+
+
+@login_required
+@require_POST
+def confirmar_pago_panel(request, pedido_id):
+    """Permite al comercio confirmar manualmente el pago de un pedido."""
+    perfil = _obtener_perfil(request)
+    if not perfil:
+        return render(request, 'ordenes/sin_permiso.html', status=403)
+
+    pedido = get_object_or_404(Pedido, id=pedido_id, comercio=perfil.comercio)
+
+    if pedido.pagado:
+        messages.success(request, f'El pedido #{pedido.numero} ya estaba pagado.')
+        return redirect('ordenes:detalle_pedido', pedido_id=pedido.id)
+
+    referencia = (request.POST.get('referencia') or '').strip() or pedido.referencia_reportada or f"manual-{pedido.id}"
+    monto = pedido.total
+
+    with transaction.atomic():
+        pago_existente = Pago.objects.filter(referencia=referencia).first()
+        if pago_existente and pago_existente.pedido_id != pedido.id:
+            messages.error(request, 'Esa referencia ya fue usada en otro pago.')
+            return redirect('ordenes:detalle_pedido', pedido_id=pedido.id)
+
+        if not pago_existente:
+            Pago.objects.create(pedido=pedido, referencia=referencia, monto=monto)
+
+        if not pedido.pagado:
+            pedido.pagado = True
+            if not pedido.referencia_reportada:
+                pedido.referencia_reportada = referencia
+            pedido.save(update_fields=['pagado', 'referencia_reportada'])
+
+    messages.success(request, f'Pago del pedido #{pedido.numero} confirmado.')
+    return redirect('ordenes:detalle_pedido', pedido_id=pedido.id)
+
+
 @csrf_exempt
 @require_POST
 def webhook_pago(request):
@@ -230,7 +305,7 @@ def webhook_pago(request):
 
     try:
         pedido = Pedido.objects.get(id=pedido_id)
-    except (Pedido.DoesNotExist, ValueError, TypeError):
+    except (Pedido.DoesNotExist, ValueError, TypeError, ValidationError):
         return JsonResponse({'error': 'Pedido no encontrado'}, status=404)
 
     # Validar monto exacto

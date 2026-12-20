@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titulo %}Pedido #{{ pedido.numero }} - {{ comercio.nombre }}{% endblock %}
+{% block barra %}
+  <div class="topbar">
+    <div class="contenedor">
+      <strong>{{ comercio.nombre }}</strong>
+      <div>
+        <a href="{% url 'ordenes:panel' %}">Volver al panel</a>
+        &nbsp;|&nbsp;
+        <a href="{% url 'ordenes:logout' %}">Salir</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block contenido %}
+  <div class="tarjeta">
+    <p class="muted"><a href="{% url 'ordenes:panel' %}">&larr; Volver a pedidos</a></p>
+    <h1>Detalle del pedido #{{ pedido.numero }}</h1>
+    <p><strong>Cliente:</strong> {{ pedido.nombre_cliente }}</p>
+    <p><strong>Telefono:</strong> {{ pedido.telefono_cliente }}</p>
+    <p><strong>Fecha:</strong> {{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</p>
+    <p><strong>Estado:</strong> <span class="badge">{{ pedido.get_estado_display }}</span></p>
+    <p>
+      <strong>Pago:</strong>
+      {% if pedido.pagado %}
+        <span class="badge badge-pagado">Pagado</span>
+      {% else %}
+        <span class="badge badge-pendiente">Pendiente</span>
+      {% endif %}
+    </p>
+    <p><strong>Referencia reportada:</strong> {{ pedido.referencia_reportada|default:"(sin reportar)" }}</p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Detalle</h2>
+    <ul class="lista">
+      {% for item in items %}
+        <li class="fila">
+          <span>{{ item.cantidad }} x {{ item.nombre_producto }}</span>
+          <span class="precio">${{ item.subtotal }}</span>
+        </li>
+      {% empty %}
+        <li>Este pedido no tiene items.</li>
+      {% endfor %}
+    </ul>
+    <hr style="border:none;border-top:1px solid #eee;margin:12px 0;">
+    <div class="fila">
+      <strong>Total</strong>
+      <strong class="precio">${{ pedido.total }}</strong>
+    </div>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Confirmar pago</h2>
+    {% if pedido.pagado %}
+      <p>Este pedido ya esta pagado.</p>
+    {% else %}
+      <p class="muted">Verifica la referencia y confirma el pago manualmente.</p>
+      <form method="post" action="{% url 'ordenes:confirmar_pago' pedido.id %}">
+        {% csrf_token %}
+        <div class="campo">
+          <label for="referencia">Referencia</label>
+          <input type="text" id="referencia" name="referencia" maxlength="100" value="{{ pedido.referencia_reportada }}" placeholder="Referencia de pago">
+        </div>
+        <button type="submit" class="btn">Confirmar pago</button>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

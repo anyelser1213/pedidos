@@ -34,7 +34,10 @@
         <tbody>
           {% for pedido in pedidos %}
             <tr>
-              <td><strong>#{{ pedido.numero }}</strong><br><span class="muted">{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</span></td>
+              <td>
+                <a href="{% url 'ordenes:detalle_pedido' pedido.id %}"><strong>#{{ pedido.numero }}</strong></a>
+                <br><span class="muted">{{ pedido.fecha_creacion|date:"d/m/Y H:i" }}</span>
+              </td>
               <td>{{ pedido.nombre_cliente }}<br><span class="muted">{{ pedido.telefono_cliente }}</span></td>
               <td>${{ pedido.total }}</td>
               <td>

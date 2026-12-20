@@ -49,7 +49,7 @@ python manage.py runserver
 ## Rutas principales
 - Inicio: `/`
 - Menu publico por comercio: `/c/<slug>/` (ej. `/c/arepa-loca/`)
-- Recibo/estado del pedido: `/c/<slug>/pedido/<numero>/`
+- Recibo/estado del pedido: `/c/<slug>/pedido/<uuid>/` (enlace privado, no adivinable)
 - Login panel comercio: `/panel/login/`
 - Panel pedidos (solo su comercio): `/panel/`
 - Webhook pagos: `POST /api/pagos/notificacion`
@@ -62,7 +62,7 @@ Header requerido:
 
 Payload JSON:
 ```json
-{ "pedido": 1, "referencia": "abc123", "monto": "10.00" }
+{ "pedido": "<uuid-del-pedido>", "referencia": "abc123", "monto": "10.00" }
 ```
 
 Reglas:
@@ -73,10 +73,10 @@ Reglas:
 - Idempotente: misma `referencia` repetida no duplica pago y responde `200`
 
 ### Ejemplo curl (firma valida)
-Con el servidor corriendo y un pedido existente (ajusta `pedido` y `monto` al total real):
+Con el servidor corriendo y un pedido existente (ajusta `pedido` al UUID real y `monto` al total real):
 ```bash
 SECRET="mi-secreto-hmac-super-seguro"
-BODY='{"pedido":1,"referencia":"abc123","monto":"3.50"}'
+BODY='{"pedido":"UUID-DEL-PEDIDO","referencia":"abc123","monto":"3.50"}'
 FIRMA=$(python - <<'PY'
 import hashlib,hmac,os
 secret=os.environ['SECRET'].encode()

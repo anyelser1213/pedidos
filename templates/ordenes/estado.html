@@ -17,6 +17,19 @@
         <span class="badge badge-pendiente">Pendiente</span>
       {% endif %}
     </p>
+    {% if pedido.referencia_reportada %}
+      <p><strong>Referencia reportada:</strong> {{ pedido.referencia_reportada }}</p>
+    {% endif %}
+  </div>
+
+  <div class="tarjeta">
+    <h2>Enlace de tu pedido</h2>
+    <p class="muted">Guarda este enlace para consultar el estado de tu pedido.</p>
+    <div class="campo">
+      <input type="text" id="enlacePedido" readonly value="{{ request.build_absolute_uri }}">
+    </div>
+    <button type="button" class="btn" onclick="copiarEnlacePedido()">Copiar enlace</button>
+    <p id="avisoCopia" class="muted" style="margin-top:8px; display:none;">Enlace copiado.</p>
   </div>
 
   <div class="tarjeta">
@@ -37,6 +50,44 @@
   </div>
 
   <div class="tarjeta">
-    <p class="muted">Guarda este enlace para consultar el estado de tu pedido.</p>
+    <h2>Avisar pago</h2>
+    {% if pedido.pagado %}
+      <p>Tu pago ya fue confirmado.</p>
+    {% else %}
+      <p class="muted">Si ya pagaste, envia la referencia para que el comercio lo verifique.</p>
+      <form method="post" action="{% url 'ordenes:reportar_pago' comercio.slug pedido.id %}">
+        {% csrf_token %}
+        <div class="campo">
+          <label for="referencia">Referencia de pago</label>
+          <input type="text" id="referencia" name="referencia" maxlength="100" required value="{{ pedido.referencia_reportada }}" placeholder="Ej: 123456">
+        </div>
+        <button type="submit" class="btn">Enviar referencia</button>
+      </form>
+    {% endif %}
   </div>
+
+  <script>
+    function copiarEnlacePedido() {
+      var input = document.getElementById('enlacePedido');
+      var aviso = document.getElementById('avisoCopia');
+      var texto = input.value;
+
+      function mostrarAviso() {
+        aviso.style.display = 'block';
+        setTimeout(function () { aviso.style.display = 'none'; }, 2000);
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto).then(mostrarAviso).catch(function () {
+          input.select();
+          document.execCommand('copy');
+          mostrarAviso();
+        });
+      } else {
+        input.select();
+        document.execCommand('copy');
+        mostrarAviso();
+      }
+    }
+  </script>
 {% endblock %}

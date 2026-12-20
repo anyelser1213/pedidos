@@ -48,7 +48,7 @@ class WebhookPagoTests(TestCase):
     def test_firma_valida_y_monto_correcto_marca_pagado(self):
         with self.settings(PAGO_WEBHOOK_SECRET=self.secreto):
             response = self._post_webhook({
-                'pedido': self.pedido.id,
+                'pedido': str(self.pedido.id),
                 'referencia': 'ref-001',
                 'monto': '10.00',
             })
@@ -64,7 +64,7 @@ class WebhookPagoTests(TestCase):
     def test_firma_invalida_rechaza(self):
         with self.settings(PAGO_WEBHOOK_SECRET=self.secreto):
             response = self._post_webhook({
-                'pedido': self.pedido.id,
+                'pedido': str(self.pedido.id),
                 'referencia': 'ref-002',
                 'monto': '10.00',
             }, firma='firma-mala')
@@ -77,7 +77,7 @@ class WebhookPagoTests(TestCase):
     def test_monto_incorrecto_rechaza(self):
         with self.settings(PAGO_WEBHOOK_SECRET=self.secreto):
             response = self._post_webhook({
-                'pedido': self.pedido.id,
+                'pedido': str(self.pedido.id),
                 'referencia': 'ref-003',
                 'monto': '5.00',
             })
@@ -89,7 +89,7 @@ class WebhookPagoTests(TestCase):
 
     def test_notificacion_repetida_es_idempotente(self):
         payload = {
-            'pedido': self.pedido.id,
+            'pedido': str(self.pedido.id),
             'referencia': 'ref-004',
             'monto': '10.00',
         }
